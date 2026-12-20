@@ -23,18 +23,18 @@ def evaluate(model, tokens):
 
 def train (model, optimizer, B, steps):
     model.train()
-    for i in range(steps+1):
+    for i in range(steps):
         x, y = get_batch(True, B, 1)
-        scores = model.forward(x)
+        scores = model(x)
         loss = F.cross_entropy(scores, y)
 
         optimizer.zero_grad() #clears gradients left from prev step
         loss.backward() #calculates gradients
         optimizer.step() #uses the gradients to update embedding table
-        if i%(steps/10) == 0:
+        if (i+1)%(steps/10) == 0:
             predictions = scores.argmax(dim=1)
             print(f"Step: {i}, Loss: {loss}")
-            val_loss, val_accuracy = evaluate(bigram, validation_tokens)
+            val_loss, val_accuracy = evaluate(model, validation_tokens)
             print(f"Valid Loss: {val_loss}, Accuracy: {val_accuracy}")
 
 train(bigram, optimizer, 64, 5000)
