@@ -1,16 +1,26 @@
-ALLOWED_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\n\t"
+ALLOWED_CHARACTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~\n\t—"
 
-def vocab (allowed_chars):
+def build_vocab (allowed_chars):
     char_to_id = {}
     id_to_char = {}
+    
     for pos, char in enumerate(allowed_chars):
         char_to_id[char] = pos
         id_to_char[pos] = char
+
+    unknown_token = "<unk>"
+    unknown_id = len(char_to_id)
+
+    char_to_id[unknown_token] = unknown_id
+    id_to_char[unknown_id] = unknown_token
+
     return char_to_id, id_to_char
 
-def tokenize (str, char_to_id):
-    id = 0
+def encode (string, char_to_id):
     out = []
-    for c in str:
-        out.append(char_to_id[c])
+    for c in string:
+        if c in char_to_id:
+            out.append(char_to_id[c])
+        else:
+            out.append(char_to_id["<unk>"])
     return out
