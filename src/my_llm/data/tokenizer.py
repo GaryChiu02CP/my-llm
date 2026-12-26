@@ -24,3 +24,8 @@ def encode (string, char_to_id):
         else:
             out.append(char_to_id["<unk>"])
     return out
+
+def decode(token_ids, id_to_char):
+    letters = [id_to_char[token] for token in token_ids]
+    word = "".join(letters)
+    return word

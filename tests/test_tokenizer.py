@@ -1,4 +1,4 @@
-from my_llm.data.tokenizer import ALLOWED_CHARACTERS, build_vocab, encode
+from my_llm.data.tokenizer import ALLOWED_CHARACTERS, build_vocab, decode, encode
 
 
 def test_allowed_characters_are_unique():
@@ -51,3 +51,19 @@ def test_tokenize_replaces_unsupported_character_with_unknown_token():
     encoded = encode("hello🙂", char_to_id)
 
     assert encoded[-1] == char_to_id["<unk>"]
+
+
+def test_decode_round_trip_preserves_every_character_and_repeats():
+    char_to_id, id_to_char = build_vocab(ALLOWED_CHARACTERS)
+    text = "hello\n\t" + ALLOWED_CHARACTERS
+    assert decode(encode(text, char_to_id), id_to_char) == text
+
+
+def test_decode_empty_sequence():
+    _, id_to_char = build_vocab(ALLOWED_CHARACTERS)
+    assert decode([], id_to_char) == ""
+
+
+def test_decode_preserves_unknown_token_in_context():
+    char_to_id, id_to_char = build_vocab(ALLOWED_CHARACTERS)
+    assert decode(encode("a🙂b", char_to_id), id_to_char) == "a<unk>b"
